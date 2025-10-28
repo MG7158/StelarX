@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mars Recycling System - NASA Space Apps Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Design System Variables */
+        :root {
+            --color-background: #0a0e27;
+            --color-primary-accent: #00d9ff;
+            --color-secondary-accent: #FF6B35;
+            --color-tertiary-accent: #9D4EDD;
+            --color-container-bg: rgba(26, 31, 58, 0.9);
+            --color-text-primary: #ffffff;
+            --color-text-secondary: #b0b8d4;
+            --color-success: #00ff88;
+            --color-error: #ff4466;
+            --color-warning: #ffaa00;
+            
+            --color-plastic: #FF6B35;
+            --color-fabric: #4ECDC4;
+            --color-metal: #95A5A6;
+            
+            --font-primary: 'Orbitron', monospace;
+            --font-secondary: 'Rajdhani', sans-serif;
+            
+            --border-radius: 12px;
+            --transition-smooth: all 0.3s ease;
+            --shadow-glow: 0 0 20px rgba(0, 217, 255, 0.3);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-secondary);
+            background: var(--color-background);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .space-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+            z-index: -2;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .mars-silhouette {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(to top, #8B4513 0%, rgba(139, 69, 19, 0.7) 50%, transparent 100%);
+            z-index: -1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: rgba(26, 31, 58, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--color-primary-accent);
+        }
+
+        .header h1 {
+            font-family: var(--font-primary);
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--color-primary-accent), var(--color-secondary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 30px rgba(0, 217, 255, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: var(--color-text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Section 1 - Trash Sorting */
+        .trash-sorting {
+            margin-bottom: 4rem;
+        }
+
+        .mixed-trash-container {
+            background: var(--color-container-bg);
+            border: 2px solid var(--color-primary-accent);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mixed-trash-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(0, 217, 255, 0.1) 50%, transparent 70%);
+            animation: scanner 3s infinite;
+        }
+
+        @keyframes scanner {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .container-title {
+            font-family: var(--font-primary);
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: var(--color-primary-accent);
+        }
+
+        .trash-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 1rem;
+            justify-items: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .trash-item {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            text-shadow: 0 0 10px currentColor;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .trash-item.plastic { background: var(--color-plastic); }
+        .trash-item.fabric { background: var(--color-fabric); }
+        .trash-item.metal { background: var(--color-metal); }
+
+        .ai-sorting-btn {
+            display: block;
+            margin: 2rem auto;
+            padding: 1rem 2rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+            background: linear-gradient(45deg, var(--color-primary-accent), var(--color-tertiary-accent));
+            color: var(--color-background);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: var(--font-primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .ai-sorting-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.6);
+        }
+
+        .ai-sorting-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .sorted-containers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .sorted-container {
+            background: var(--color-container-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            border: 2px solid transparent;
+            transition: var(--transition-smooth);
+            text-align: center;
+        }
+
+        .sorted-container.plastic { border-color: var(--color-plastic); }
+        .sorted-container.fabric { border-color: var(--color-fabric); }
+        .sorted-container.metal { border-color: var(--color-metal); }
+
+        .sorted-container h3 {
+            font-family: var(--font-primary);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .quantity-display {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+
+        /* Robotic Arm */
+        .robotic-arm {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: var(--color-primary-accent);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 10;
+        }
+
+        .robotic-arm.active {
+            opacity: 1;
+            animation: roboticMove 2s ease-in-out;
+        }
+
+        @keyframes roboticMove {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+            25% { transform: translate(-30%, -30%) rotate(15deg); }
+            50% { transform: translate(-70%, -30%) rotate(-15deg); }
+            75% { transform: translate(-30%, -70%) rotate(10deg); }
+        }
+
+        /* Section 2 - Recycling Machines */
+        .recycling-machines {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+            margin-top: 4rem;
+        }
+
+        .recycling-machines.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .machines-title {
+            text-align: center;
+            font-family: var(--font-primary);
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: var(--color-primary-accent);
+        }
+
+        .machines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .machine-card {
+            background: var(--color-container-bg);
+            border: 2px solid var(--color-primary-accent);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            transition: var(--transition-smooth);
+            transform-style: preserve-3d;
+            position: relative;
+            box-shadow: var(--shadow-card);
+        }
+
+        .machine-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            border-color: var(--color-secondary-accent);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .machine-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .machine-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--color-secondary-accent);
+        }
+
+        .machine-title {
+            font-family: var(--font-primary);
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .machine-subtitle {
+            color: var(--color-text-secondary);
+            font-size: 1rem;
+        }
+
+        .machine-controls {
+            margin: 1.5rem 0;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+
+        .input-slider {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            outline: none;
+            margin-bottom: 0.5rem;
+            -webkit-appearance: none;
+        }
+
+        .input-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--color-primary-accent);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+        }
+
+        .input-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: var(--color-primary-accent);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+        }
+
+        .slider-value {
+            text-align: center;
+            font-weight: 600;
+            color: var(--color-primary-accent);
+            font-size: 1.1rem;
+        }
+
+        .process-btn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(45deg, var(--color-secondary-accent), var(--color-tertiary-accent));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+        }
+
+        .process-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .process-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .machine-output {
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid var(--color-primary-accent);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .output-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--color-primary-accent);
+        }
+
+        .output-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--color-success);
+        }
+
+        .tool-creation {
+            margin-top: 1rem;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .tool-btn {
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            background: rgba(157, 78, 221, 0.2);
+            color: var(--color-tertiary-accent);
+            border: 1px solid var(--color-tertiary-accent);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .tool-btn:hover:not(:disabled) {
+            background: var(--color-tertiary-accent);
+            color: white;
+        }
+
+        .tool-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Statistics Dashboard */
+        .stats-dashboard {
+            background: var(--color-container-bg);
+            border: 2px solid var(--color-success);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 3rem 0;
+            text-align: center;
+        }
+
+        .stats-title {
+            font-family: var(--font-primary);
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: var(--color-success);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-item {
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-success);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Reset Button */
+        .reset-btn {
+            display: block;
+            margin: 2rem auto;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            background: linear-gradient(45deg, var(--color-error), #cc3344);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: var(--font-primary);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 68, 102, 0.4);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--color-container-bg);
+            border: 2px solid var(--color-primary-accent);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-family: var(--font-primary);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--color-primary-accent);
+        }
+
+        .modal-message {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .modal-close {
+            padding: 0.8rem 1.5rem;
+            background: var(--color-primary-accent);
+            color: var(--color-background);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-close:hover {
+            background: var(--color-secondary-accent);
+        }
+
+        .modal.error .modal-content {
+            border-color: var(--color-error);
+        }
+
+        .modal.error .modal-title {
+            color: var(--color-error);
+        }
+
+        .modal.success .modal-content {
+            border-color: var(--color-success);
+        }
+
+        .modal.success .modal-title {
+            color: var(--color-success);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid var(--color-primary-accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .machines-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sorted-containers {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .trash-items {
+                grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+            }
+
+            .trash-item {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Animation Classes */
+        .animate-fly {
+            animation: flyToContainer 1.5s ease-in-out forwards;
+        }
+
+        @keyframes flyToContainer {
+            0% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(0.8) rotate(180deg) translateY(-50px);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(0.6) rotate(360deg) translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        .processing {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .processing::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 217, 255, 0.4), transparent);
+            animation: processing 2s infinite;
+        }
+
+        @keyframes processing {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="space-background"></div>
+    <div class="stars"></div>
+    <div class="mars-silhouette"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <h1>Mars Recycling System</h1>
+        <p>Advanced AI-Powered Waste Management for Mars Colonies</p>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Section 1: Trash Sorting -->
+        <section class="trash-sorting">
+            <div class="mixed-trash-container">
+                <h2 class="container-title">Mixed Space Trash Container</h2>
+                <div class="trash-items" id="trashItems">
+                    <!-- Trash items will be generated here -->
+                </div>
+                <div class="robotic-arm" id="roboticArm">
+                    <i class="fas fa-robot"></i>
+                </div>
+            </div>
+            
+            <button class="ai-sorting-btn" id="sortingBtn">
+                <i class="fas fa-cog"></i> AI Sorting
+            </button>
+
+            <div class="sorted-containers" id="sortedContainers" style="display: none;">
+                <div class="sorted-container plastic">
+                    <h3><i class="fas fa-wine-bottle"></i> Plastic Container</h3>
+                    <div class="quantity-display" id="plasticQuantity">0 kg</div>
+                </div>
+                <div class="sorted-container fabric">
+                    <h3><i class="fas fa-tshirt"></i> Fabric Container</h3>
+                    <div class="quantity-display" id="fabricQuantity">0 kg</div>
+                </div>
+                <div class="sorted-container metal">
+                    <h3><i class="fas fa-bolt"></i> Metal Container</h3>
+                    <div class="quantity-display" id="metalQuantity">0 kg</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Recycling Machines -->
+        <section class="recycling-machines" id="recyclingMachines">
+            <h2 class="machines-title">Futuristic Recycling Stations</h2>
+            <div class="machines-grid">
+                <!-- Refabricator -->
+                <div class="machine-card" data-machine="refabricator">
+                    <div class="machine-header">
+                        <div class="machine-icon"><i class="fas fa-print"></i></div>
+                        <h3 class="machine-title">Refabricator</h3>
+                        <p class="machine-subtitle">3D Printing Station</p>
+                    </div>
+                    <div class="machine-controls">
+                        <div class="input-group">
+                            <label class="input-label">Plastic Amount (kg)</label>
+                            <input type="range" class="input-slider" id="refabricatorSlider" min="0" max="0" value="0" step="0.1">
+                            <div class="slider-value" id="refabricatorValue">0 kg</div>
+                        </div>
+                        <button class="process-btn" id="refabricatorBtn" disabled>
+                            Process Plastic
+                        </button>
+                    </div>
+                    <div class="machine-output" id="refabricatorOutput" style="display: none;">
+                        <div class="output-title">3D Filament Produced</div>
+                        <div class="output-value" id="filamentAmount">0 kg</div>
+                    </div>
+                    <div class="tool-creation" id="refabricatorTools" style="display: none;">
+                        <h4>Create Tools</h4>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="cups" disabled>Cups (0.5kg)</button>
+                            <button class="tool-btn" data-tool="utensils" disabled>Utensils (0.3kg)</button>
+                            <button class="tool-btn" data-tool="tools" disabled>Tools (1.0kg)</button>
+                            <button class="tool-btn" data-tool="spareParts" disabled>Parts (0.8kg)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FACM -->
+                <div class="machine-card" data-machine="facm">
+                    <div class="machine-header">
+                        <div class="machine-icon"><i class="fas fa-fire"></i></div>
+                        <h3 class="machine-title">FACM</h3>
+                        <p class="machine-subtitle">Metal Forge Station</p>
+                    </div>
+                    <div class="machine-controls">
+                        <div class="input-group">
+                            <label class="input-label">Metal Amount (kg)</label>
+                            <input type="range" class="input-slider" id="facmSlider" min="0" max="0" value="0" step="0.1">
+                            <div class="slider-value" id="facmValue">0 kg</div>
+                        </div>
+                        <button class="process-btn" id="facmBtn" disabled>
+                            Forge Ingots
+                        </button>
+                    </div>
+                    <div class="machine-output" id="facmOutput" style="display: none;">
+                        <div class="output-title">Metal Ingots Produced</div>
+                        <div class="output-value" id="ingotAmount">0 kg</div>
+                    </div>
+                    <div class="tool-creation" id="facmTools" style="display: none;">
+                        <h4>Forge Tools</h4>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="wrenches" disabled>Wrenches (1.2kg)</button>
+                            <button class="tool-btn" data-tool="frames" disabled>Frames (3.0kg)</button>
+                            <button class="tool-btn" data-tool="structuralParts" disabled>Parts (2.5kg)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OSCAR -->
+                <div class="machine-card" data-machine="oscar">
+                    <div class="machine-header">
+                        <div class="machine-icon"><i class="fas fa-gas-pump"></i></div>
+                        <h3 class="machine-title">OSCAR</h3>
+                        <p class="machine-subtitle">Trash-to-Gas Converter</p>
+                    </div>
+                    <div class="machine-controls">
+                        <div class="input-group">
+                            <label class="input-label">Plastic Amount (kg)</label>
+                            <input type="range" class="input-slider" id="oscarPlasticSlider" min="0" max="0" value="0" step="0.1">
+                            <div class="slider-value" id="oscarPlasticValue">0 kg</div>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Fabric Amount (kg)</label>
+                            <input type="range" class="input-slider" id="oscarFabricSlider" min="0" max="0" value="0" step="0.1">
+                            <div class="slider-value" id="oscarFabricValue">0 kg</div>
+                        </div>
+                        <button class="process-btn" id="oscarBtn" disabled>
+                            Convert to Syngas
+                        </button>
+                    </div>
+                    <div class="machine-output" id="oscarOutput" style="display: none;">
+                        <div class="output-title">Syngas Produced</div>
+                        <div class="output-value" id="syngasAmount">0 kg</div>
+                        <div class="output-title">Char Produced</div>
+                        <div class="output-value" id="charAmount">0 kg</div>
+                        <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--color-text-secondary);">
+                            Composition: CO (40%), H₂ (30%), CH₄ (20%), CO₂ (10%)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HMC -->
+                <div class="machine-card" data-machine="hmc">
+                    <div class="machine-header">
+                        <div class="machine-icon"><i class="fas fa-th-large"></i></div>
+                        <h3 class="machine-title">HMC</h3>
+                        <p class="machine-subtitle">Habitat Tile Maker</p>
+                    </div>
+                    <div class="machine-controls">
+                        <div class="input-group">
+                            <label class="input-label">Plastic Amount (kg)</label>
+                            <input type="range" class="input-slider" id="hmcPlasticSlider" min="0" max="0" value="0" step="0.1">
+                            <div class="slider-value" id="hmcPlasticValue">0 kg</div>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Fabric Amount (kg)</label>
+                            <input type="range" class="input-slider" id="hmcFabricSlider" min="0" max="0" value="0" step="0.1">
+                            <div class="slider-value" id="hmcFabricValue">0 kg</div>
+                        </div>
+                        <button class="process-btn" id="hmcBtn" disabled>
+                            Create Tiles
+                        </button>
+                    </div>
+                    <div class="machine-output" id="hmcOutput" style="display: none;">
+                        <div class="output-title">Radiation-Resistant Tiles</div>
+                        <div class="output-value" id="tilesAmount">0 kg</div>
+                        <div class="output-value" id="tilesCount">0 tiles (30x30x3 cm)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Dashboard -->
+        <section class="stats-dashboard" id="statsDashboard" style="display: none;">
+            <h2 class="stats-title">Mission Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalProcessed">0</div>
+                    <div class="stat-label">Total Waste Processed (kg)</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalProducts">0</div>
+                    <div class="stat-label">Products Created</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="efficiencyRate">0%</div>
+                    <div class="stat-label">Recycling Efficiency</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="toolsCreated">0</div>
+                    <div class="stat-label">Tools &amp; Items Made</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reset Button -->
+        <button class="reset-btn" id="resetBtn" style="display: none;">
+            <i class="fas fa-redo"></i> Reset Mission
+        </button>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="messageModal">
+        <div class="modal-content">
+            <h3 class="modal-title" id="modalTitle"></h3>
+            <p class="modal-message" id="modalMessage"></p>
+            <button class="modal-close" id="modalClose">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            materials: {
+                plastic: 0,
+                fabric: 0,
+                metal: 0
+            },
+            products: {
+                filament: 0,
+                ingot: 0,
+                syngas: 0,
+                char: 0,
+                tiles: 0
+            },
+            statistics: {
+                totalProcessed: 0,
+                totalProducts: 0,
+                toolsCreated: 0
+            },
+            isSorted: false
+        };
+
+        // Configuration from provided data
+        const config = {
+            conversionRatios: {
+                refabricator: { ratio: 0.85, input: 'plastic', output: 'filament' },
+                facm: { ratio: 0.92, input: 'metal', output: 'ingot' },
+                oscar: { ratio: 0.75, charRatio: 0.20, input: ['plastic', 'fabric'], output: ['syngas', 'char'] },
+                hmc: { ratio: 0.80, input: ['plastic', 'fabric'], output: 'tiles' }
+            },
+            initialRanges: {
+                plastic: { min: 20, max: 40 },
+                fabric: { min: 10, max: 25 },
+                metal: { min: 15, max: 35 }
+            },
+            toolRequirements: {
+                refabricator: {
+                    cups: 0.5, utensils: 0.3, tools: 1.0, spareParts: 0.8
+                },
+                facm: {
+                    wrenches: 1.2, frames: 3.0, structuralParts: 2.5
+                }
+            },
+            colors: {
+                plastic: '#FF6B35',
+                fabric: '#4ECDC4',
+                metal: '#95A5A6'
+            }
+        };
+
+        // Initialize the application
+        function initializeApp() {
+            createStarfield();
+            generateInitialTrash();
+            setupEventListeners();
+        }
+
+        // Create animated starfield
+        function createStarfield() {
+            const starsContainer = document.querySelector('.stars');
+            const numStars = 100;
+            
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Generate initial mixed trash
+        function generateInitialTrash() {
+            const trashContainer = document.getElementById('trashItems');
+            trashContainer.innerHTML = '';
+            
+            // Generate random quantities
+            gameState.materials.plastic = Math.random() * (config.initialRanges.plastic.max - config.initialRanges.plastic.min) + config.initialRanges.plastic.min;
+            gameState.materials.fabric = Math.random() * (config.initialRanges.fabric.max - config.initialRanges.fabric.min) + config.initialRanges.fabric.min;
+            gameState.materials.metal = Math.random() * (config.initialRanges.metal.max - config.initialRanges.metal.min) + config.initialRanges.metal.min;
+            
+            // Round to 1 decimal place
+            gameState.materials.plastic = Math.round(gameState.materials.plastic * 10) / 10;
+            gameState.materials.fabric = Math.round(gameState.materials.fabric * 10) / 10;
+            gameState.materials.metal = Math.round(gameState.materials.metal * 10) / 10;
+            
+            // Create visual representation
+            const icons = {
+                plastic: 'fa-wine-bottle',
+                fabric: 'fa-tshirt', 
+                metal: 'fa-bolt'
+            };
+            
+            const totalItems = 24; // Grid items
+            const trashTypes = [];
+            
+            // Calculate proportional distribution
+            const totalWeight = gameState.materials.plastic + gameState.materials.fabric + gameState.materials.metal;
+            const plasticItems = Math.round((gameState.materials.plastic / totalWeight) * totalItems);
+            const fabricItems = Math.round((gameState.materials.fabric / totalWeight) * totalItems);
+            const metalItems = totalItems - plasticItems - fabricItems;
+            
+            // Add items to array
+            for (let i = 0; i < plasticItems; i++) trashTypes.push('plastic');
+            for (let i = 0; i < fabricItems; i++) trashTypes.push('fabric');
+            for (let i = 0; i < metalItems; i++) trashTypes.push('metal');
+            
+            // Shuffle array
+            for (let i = trashTypes.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [trashTypes[i], trashTypes[j]] = [trashTypes[j], trashTypes[i]];
+            }
+            
+            // Create DOM elements
+            trashTypes.forEach((type, index) => {
+                const item = document.createElement('div');
+                item.className = `trash-item ${type}`;
+                item.innerHTML = `<i class="fas ${icons[type]}"></i>`;
+                item.style.animationDelay = `${index * 0.1}s`;
+                trashContainer.appendChild(item);
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('sortingBtn').addEventListener('click', startSorting);
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+            document.getElementById('modalClose').addEventListener('click', closeModal);
+            
+            // Machine controls
+            setupMachineControls();
+            setupToolCreation();
+        }
+
+        // Setup machine controls
+        function setupMachineControls() {
+            // Refabricator
+            const refabricatorSlider = document.getElementById('refabricatorSlider');
+            const refabricatorValue = document.getElementById('refabricatorValue');
+            const refabricatorBtn = document.getElementById('refabricatorBtn');
+            
+            refabricatorSlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                refabricatorValue.textContent = value.toFixed(1) + ' kg';
+                refabricatorBtn.disabled = value <= 0 || value > gameState.materials.plastic;
+            });
+            
+            refabricatorBtn.addEventListener('click', () => processRefabricator());
+            
+            // FACM
+            const facmSlider = document.getElementById('facmSlider');
+            const facmValue = document.getElementById('facmValue');
+            const facmBtn = document.getElementById('facmBtn');
+            
+            facmSlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                facmValue.textContent = value.toFixed(1) + ' kg';
+                facmBtn.disabled = value <= 0 || value > gameState.materials.metal;
+            });
+            
+            facmBtn.addEventListener('click', () => processFACM());
+            
+            // OSCAR
+            const oscarPlasticSlider = document.getElementById('oscarPlasticSlider');
+            const oscarFabricSlider = document.getElementById('oscarFabricSlider');
+            const oscarPlasticValue = document.getElementById('oscarPlasticValue');
+            const oscarFabricValue = document.getElementById('oscarFabricValue');
+            const oscarBtn = document.getElementById('oscarBtn');
+            
+            const updateOscarBtn = () => {
+                const plasticAmount = parseFloat(oscarPlasticSlider.value);
+                const fabricAmount = parseFloat(oscarFabricSlider.value);
+                oscarBtn.disabled = (plasticAmount + fabricAmount) <= 0 || 
+                                   plasticAmount > gameState.materials.plastic || 
+                                   fabricAmount > gameState.materials.fabric;
+            };
+            
+            oscarPlasticSlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                oscarPlasticValue.textContent = value.toFixed(1) + ' kg';
+                updateOscarBtn();
+            });
+            
+            oscarFabricSlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                oscarFabricValue.textContent = value.toFixed(1) + ' kg';
+                updateOscarBtn();
+            });
+            
+            oscarBtn.addEventListener('click', () => processOSCAR());
+            
+            // HMC
+            const hmcPlasticSlider = document.getElementById('hmcPlasticSlider');
+            const hmcFabricSlider = document.getElementById('hmcFabricSlider');
+            const hmcPlasticValue = document.getElementById('hmcPlasticValue');
+            const hmcFabricValue = document.getElementById('hmcFabricValue');
+            const hmcBtn = document.getElementById('hmcBtn');
+            
+            const updateHmcBtn = () => {
+                const plasticAmount = parseFloat(hmcPlasticSlider.value);
+                const fabricAmount = parseFloat(hmcFabricSlider.value);
+                hmcBtn.disabled = (plasticAmount + fabricAmount) <= 0 || 
+                                  plasticAmount > gameState.materials.plastic || 
+                                  fabricAmount > gameState.materials.fabric;
+            };
+            
+            hmcPlasticSlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                hmcPlasticValue.textContent = value.toFixed(1) + ' kg';
+                updateHmcBtn();
+            });
+            
+            hmcFabricSlider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                hmcFabricValue.textContent = value.toFixed(1) + ' kg';
+                updateHmcBtn();
+            });
+            
+            hmcBtn.addEventListener('click', () => processHMC());
+        }
+
+        // Setup tool creation buttons
+        function setupToolCreation() {
+            // Refabricator tools
+            document.querySelectorAll('#refabricatorTools .tool-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tool = btn.dataset.tool;
+                    createTool('refabricator', tool);
+                });
+            });
+            
+            // FACM tools
+            document.querySelectorAll('#facmTools .tool-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tool = btn.dataset.tool;
+                    createTool('facm', tool);
+                });
+            });
+        }
+
+        // Start sorting animation
+        function startSorting() {
+            const sortingBtn = document.getElementById('sortingBtn');
+            const roboticArm = document.getElementById('roboticArm');
+            const trashItems = document.querySelectorAll('.trash-item');
+            
+            sortingBtn.disabled = true;
+            sortingBtn.innerHTML = '<span class="loading"></span>AI Sorting in Progress...';
+            
+            // Show robotic arm
+            roboticArm.classList.add('active');
+            
+            // Animate trash items
+            trashItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('animate-fly');
+                }, index * 100);
+            });
+            
+            // Complete sorting after animation
+            setTimeout(() => {
+                completeSorting();
+            }, 3000);
+        }
+
+        // Complete sorting process
+        function completeSorting() {
+            const roboticArm = document.getElementById('roboticArm');
+            const sortedContainers = document.getElementById('sortedContainers');
+            const recyclingMachines = document.getElementById('recyclingMachines');
+            const statsDashboard = document.getElementById('statsDashboard');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            // Hide robotic arm
+            roboticArm.classList.remove('active');
+            
+            // Show sorted containers
+            sortedContainers.style.display = 'grid';
+            
+            // Update quantities
+            document.getElementById('plasticQuantity').textContent = gameState.materials.plastic.toFixed(1) + ' kg';
+            document.getElementById('fabricQuantity').textContent = gameState.materials.fabric.toFixed(1) + ' kg';
+            document.getElementById('metalQuantity').textContent = gameState.materials.metal.toFixed(1) + ' kg';
+            
+            // Update slider maximums
+            updateSliderMaximums();
+            
+            // Show recycling machines
+            recyclingMachines.classList.add('visible');
+            
+            // Show statistics and reset button
+            statsDashboard.style.display = 'block';
+            resetBtn.style.display = 'block';
+            
+            gameState.isSorted = true;
+            
+            showModal('success', 'Mars Recycling System - Success:', 'Trash sorting complete! Materials are now ready for processing.');
+        }
+
+        // Update slider maximums based on available materials
+        function updateSliderMaximums() {
+            document.getElementById('refabricatorSlider').max = gameState.materials.plastic;
+            document.getElementById('facmSlider').max = gameState.materials.metal;
+            document.getElementById('oscarPlasticSlider').max = gameState.materials.plastic;
+            document.getElementById('oscarFabricSlider').max = gameState.materials.fabric;
+            document.getElementById('hmcPlasticSlider').max = gameState.materials.plastic;
+            document.getElementById('hmcFabricSlider').max = gameState.materials.fabric;
+        }
+
+        // Process Refabricator
+        function processRefabricator() {
+            const amount = parseFloat(document.getElementById('refabricatorSlider').value);
+            
+            if (amount <= 0) {
+                showModal('error', 'Mars Recycling System - Error:', 'Please enter a valid amount');
+                return;
+            }
+            
+            if (amount > gameState.materials.plastic) {
+                showModal('error', 'Mars Recycling System - Error:', 'Insufficient plastic available');
+                return;
+            }
+            
+            // Process with animation
+            const card = document.querySelector('[data-machine="refabricator"]');
+            card.classList.add('processing');
+            
+            setTimeout(() => {
+                const filamentProduced = amount * config.conversionRatios.refabricator.ratio;
+                
+                gameState.materials.plastic -= amount;
+                gameState.products.filament += filamentProduced;
+                gameState.statistics.totalProcessed += amount;
+                gameState.statistics.totalProducts += filamentProduced;
+                
+                // Update displays
+                document.getElementById('filamentAmount').textContent = gameState.products.filament.toFixed(2) + ' kg';
+                document.getElementById('refabricatorOutput').style.display = 'block';
+                document.getElementById('refabricatorTools').style.display = 'block';
+                
+                // Reset slider
+                document.getElementById('refabricatorSlider').value = 0;
+                document.getElementById('refabricatorValue').textContent = '0 kg';
+                document.getElementById('refabricatorBtn').disabled = true;
+                
+                // Update maximums and tool buttons
+                updateSliderMaximums();
+                updateToolButtons();
+                updateStatistics();
+                
+                card.classList.remove('processing');
+                
+                showModal('success', 'Mars Recycling System - Success:', `${filamentProduced.toFixed(2)} kg of filament produced!`);
+            }, 2000);
+        }
+
+        // Process FACM
+        function processFACM() {
+            const amount = parseFloat(document.getElementById('facmSlider').value);
+            
+            if (amount <= 0) {
+                showModal('error', 'Mars Recycling System - Error:', 'Please enter a valid amount');
+                return;
+            }
+            
+            if (amount > gameState.materials.metal) {
+                showModal('error', 'Mars Recycling System - Error:', 'Insufficient metal available');
+                return;
+            }
+            
+            // Process with animation
+            const card = document.querySelector('[data-machine="facm"]');
+            card.classList.add('processing');
+            
+            setTimeout(() => {
+                const ingotProduced = amount * config.conversionRatios.facm.ratio;
+                
+                gameState.materials.metal -= amount;
+                gameState.products.ingot += ingotProduced;
+                gameState.statistics.totalProcessed += amount;
+                gameState.statistics.totalProducts += ingotProduced;
+                
+                // Update displays
+                document.getElementById('ingotAmount').textContent = gameState.products.ingot.toFixed(2) + ' kg';
+                document.getElementById('facmOutput').style.display = 'block';
+                document.getElementById('facmTools').style.display = 'block';
+                
+                // Reset slider
+                document.getElementById('facmSlider').value = 0;
+                document.getElementById('facmValue').textContent = '0 kg';
+                document.getElementById('facmBtn').disabled = true;
+                
+                // Update maximums and tool buttons
+                updateSliderMaximums();
+                updateToolButtons();
+                updateStatistics();
+                
+                card.classList.remove('processing');
+                
+                showModal('success', 'Mars Recycling System - Success:', `${ingotProduced.toFixed(2)} kg of metal ingots produced!`);
+            }, 2000);
+        }
+
+        // Process OSCAR
+        function processOSCAR() {
+            const plasticAmount = parseFloat(document.getElementById('oscarPlasticSlider').value);
+            const fabricAmount = parseFloat(document.getElementById('oscarFabricSlider').value);
+            const totalAmount = plasticAmount + fabricAmount;
+            
+            if (totalAmount <= 0) {
+                showModal('error', 'Mars Recycling System - Error:', 'Please select at least one material');
+                return;
+            }
+            
+            if (plasticAmount > gameState.materials.plastic) {
+                showModal('error', 'Mars Recycling System - Error:', 'Insufficient plastic available');
+                return;
+            }
+            
+            if (fabricAmount > gameState.materials.fabric) {
+                showModal('error', 'Mars Recycling System - Error:', 'Insufficient fabric available');
+                return;
+            }
+            
+            // Process with animation
+            const card = document.querySelector('[data-machine="oscar"]');
+            card.classList.add('processing');
+            
+            setTimeout(() => {
+                const syngasProduced = totalAmount * config.conversionRatios.oscar.ratio;
+                const charProduced = totalAmount * config.conversionRatios.oscar.charRatio;
+                
+                gameState.materials.plastic -= plasticAmount;
+                gameState.materials.fabric -= fabricAmount;
+                gameState.products.syngas += syngasProduced;
+                gameState.products.char += charProduced;
+                gameState.statistics.totalProcessed += totalAmount;
+                gameState.statistics.totalProducts += (syngasProduced + charProduced);
+                
+                // Update displays
+                document.getElementById('syngasAmount').textContent = gameState.products.syngas.toFixed(2) + ' kg';
+                document.getElementById('charAmount').textContent = gameState.products.char.toFixed(2) + ' kg';
+                document.getElementById('oscarOutput').style.display = 'block';
+                
+                // Reset sliders
+                document.getElementById('oscarPlasticSlider').value = 0;
+                document.getElementById('oscarFabricSlider').value = 0;
+                document.getElementById('oscarPlasticValue').textContent = '0 kg';
+                document.getElementById('oscarFabricValue').textContent = '0 kg';
+                document.getElementById('oscarBtn').disabled = true;
+                
+                // Update maximums
+                updateSliderMaximums();
+                updateStatistics();
+                
+                card.classList.remove('processing');
+                
+                showModal('success', 'Mars Recycling System - Success:', `${syngasProduced.toFixed(2)} kg syngas and ${charProduced.toFixed(2)} kg char produced!`);
+            }, 2000);
+        }
+
+        // Process HMC
+        function processHMC() {
+            const plasticAmount = parseFloat(document.getElementById('hmcPlasticSlider').value);
+            const fabricAmount = parseFloat(document.getElementById('hmcFabricSlider').value);
+            const totalAmount = plasticAmount + fabricAmount;
+            
+            if (totalAmount <= 0) {
+                showModal('error', 'Mars Recycling System - Error:', 'Please select at least one material');
+                return;
+            }
+            
+            if (plasticAmount > gameState.materials.plastic) {
+                showModal('error', 'Mars Recycling System - Error:', 'Insufficient plastic available');
+                return;
+            }
+            
+            if (fabricAmount > gameState.materials.fabric) {
+                showModal('error', 'Mars Recycling System - Error:', 'Insufficient fabric available');
+                return;
+            }
+            
+            // Process with animation
+            const card = document.querySelector('[data-machine="hmc"]');
+            card.classList.add('processing');
+            
+            setTimeout(() => {
+                const tilesProduced = totalAmount * config.conversionRatios.hmc.ratio;
+                const tileCount = Math.floor(tilesProduced / 2); // 2 kg per tile
+                
+                gameState.materials.plastic -= plasticAmount;
+                gameState.materials.fabric -= fabricAmount;
+                gameState.products.tiles += tilesProduced;
+                gameState.statistics.totalProcessed += totalAmount;
+                gameState.statistics.totalProducts += tilesProduced;
+                
+                // Update displays
+                document.getElementById('tilesAmount').textContent = gameState.products.tiles.toFixed(2) + ' kg';
+                document.getElementById('tilesCount').textContent = tileCount + ' tiles (30x30x3 cm)';
+                document.getElementById('hmcOutput').style.display = 'block';
+                
+                // Reset sliders
+                document.getElementById('hmcPlasticSlider').value = 0;
+                document.getElementById('hmcFabricSlider').value = 0;
+                document.getElementById('hmcPlasticValue').textContent = '0 kg';
+                document.getElementById('hmcFabricValue').textContent = '0 kg';
+                document.getElementById('hmcBtn').disabled = true;
+                
+                // Update maximums
+                updateSliderMaximums();
+                updateStatistics();
+                
+                card.classList.remove('processing');
+                
+                showModal('success', 'Mars Recycling System - Success:', `${tilesProduced.toFixed(2)} kg of radiation-resistant tiles produced (${tileCount} tiles)!`);
+            }, 2000);
+        }
+
+        // Create tools
+        function createTool(machine, tool) {
+            const required = config.toolRequirements[machine][tool];
+            const productType = machine === 'refabricator' ? 'filament' : 'ingot';
+            const available = gameState.products[productType];
+            
+            if (available < required) {
+                showModal('error', 'Mars Recycling System - Error:', `Insufficient ${productType} to create ${tool}`);
+                return;
+            }
+            
+            gameState.products[productType] -= required;
+            gameState.statistics.toolsCreated++;
+            
+            // Update displays
+            if (machine === 'refabricator') {
+                document.getElementById('filamentAmount').textContent = gameState.products.filament.toFixed(2) + ' kg';
+            } else {
+                document.getElementById('ingotAmount').textContent = gameState.products.ingot.toFixed(2) + ' kg';
+            }
+            
+            updateToolButtons();
+            updateStatistics();
+            
+            showModal('success', 'Mars Recycling System - Success:', `${tool} successfully created!`);
+        }
+
+        // Update tool button states
+        function updateToolButtons() {
+            // Refabricator tools
+            document.querySelectorAll('#refabricatorTools .tool-btn').forEach(btn => {
+                const tool = btn.dataset.tool;
+                const required = config.toolRequirements.refabricator[tool];
+                btn.disabled = gameState.products.filament < required;
+            });
+            
+            // FACM tools
+            document.querySelectorAll('#facmTools .tool-btn').forEach(btn => {
+                const tool = btn.dataset.tool;
+                const required = config.toolRequirements.facm[tool];
+                btn.disabled = gameState.products.ingot < required;
+            });
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const totalProducts = gameState.products.filament + gameState.products.ingot + 
+                                gameState.products.syngas + gameState.products.char + gameState.products.tiles;
+            const efficiency = gameState.statistics.totalProcessed > 0 ? 
+                              (totalProducts / gameState.statistics.totalProcessed * 100) : 0;
+            
+            document.getElementById('totalProcessed').textContent = gameState.statistics.totalProcessed.toFixed(1);
+            document.getElementById('totalProducts').textContent = totalProducts.toFixed(1);
+            document.getElementById('efficiencyRate').textContent = efficiency.toFixed(1) + '%';
+            document.getElementById('toolsCreated').textContent = gameState.statistics.toolsCreated;
+        }
+
+        // Show modal
+        function showModal(type, title, message) {
+            const modal = document.getElementById('messageModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalMessage = document.getElementById('modalMessage');
+            
+            modal.className = `modal ${type}`;
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modal.style.display = 'block';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('messageModal').style.display = 'none';
+        }
+
+        // Reset game
+        function resetGame() {
+            // Reset game state
+            gameState.materials = { plastic: 0, fabric: 0, metal: 0 };
+            gameState.products = { filament: 0, ingot: 0, syngas: 0, char: 0, tiles: 0 };
+            gameState.statistics = { totalProcessed: 0, totalProducts: 0, toolsCreated: 0 };
+            gameState.isSorted = false;
+            
+            // Reset UI elements
+            document.getElementById('sortingBtn').disabled = false;
+            document.getElementById('sortingBtn').innerHTML = '<i class="fas fa-cog"></i> AI Sorting';
+            document.getElementById('sortedContainers').style.display = 'none';
+            document.getElementById('recyclingMachines').classList.remove('visible');
+            document.getElementById('statsDashboard').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'none';
+            
+            // Reset machine outputs
+            document.querySelectorAll('.machine-output').forEach(output => {
+                output.style.display = 'none';
+            });
+            document.querySelectorAll('.tool-creation').forEach(tools => {
+                tools.style.display = 'none';
+            });
+            
+            // Reset sliders
+            document.querySelectorAll('.input-slider').forEach(slider => {
+                slider.value = 0;
+                slider.max = 0;
+            });
+            document.querySelectorAll('.slider-value').forEach(value => {
+                value.textContent = '0 kg';
+            });
+            document.querySelectorAll('.process-btn').forEach(btn => {
+                btn.disabled = true;
+            });
+            
+            // Regenerate trash
+            generateInitialTrash();
+            
+            showModal('success', 'Mars Recycling System - Success:', 'Mission reset complete! Ready for new recycling operation.');
+        }
+
+        // Initialize app on load
+        document.addEventListener('DOMContentLoaded', initializeApp);
+        
+        // Handle window resize for responsive design
+        window.addEventListener('resize', () => {
+            // Recalculate starfield if needed
+        });
+    </script>
+</body>
+</html>
